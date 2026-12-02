@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { BRAND } from "../brand";
 import { fireworkLight, prng, skyOffset } from "./fireworks";
 import { D_FPS, D_HEIGHT, D_WIDTH, DT, TILT_DISTANCE } from "./timeline";
 
@@ -136,7 +137,7 @@ const Figure: React.FC<{ spec: FigureSpec; frame: number; rim: { i: number; x: n
   const shirt = "#3d3935";
   const skin = "#2e1f19";
   const hair = "#060608";
-  const orange = "#F58220";
+  const orange = BRAND.yellowOrange;
   const torsoFill = spec.kind === "pilot" ? `url(#shirt-${id})` : ink;
 
   // rim light colour + direction (from the active bursts)

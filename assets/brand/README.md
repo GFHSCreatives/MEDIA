@@ -24,5 +24,7 @@ as in the guideline artwork. The tagline and ® use the wordmark colour.
 These are raster files at the source size (1500 px wide), so use them for screen and video. The guidelines ask for the
 master vector artwork for print and large formats.
 
-The Remotion compositions still use the older logo in `assets/global-logo-original.png` / `src/logoPaths.ts`; these
-files are not wired into them.
+The Remotion compositions use the same colours. The script also writes `assets/global-logo-original.png` (the on-light
+logo, centred on a 1920×1080 canvas), which `npm run vectorize` traces into `src/logoPaths.ts`. To change the logo or the
+palette, edit `scripts/recolor_logo.py`, then run `python3 scripts/recolor_logo.py && npm run vectorize` and
+`python3 scripts/sample_logo_points.py` (the Diwali particle targets), and re-render.

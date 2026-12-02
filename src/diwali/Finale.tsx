@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { BRAND } from "../brand";
 import { ARC_BOUNDS, ARC_CENTERLINE, ARC_PATH, ARC_STOPS, INK, LETTERS, LOGO_BOUNDS, REG, REG_INK, TAGLINE } from "../logoPaths";
 import { Aircraft } from "../three/Aircraft";
 import { TexturesContext, useSceneTextures } from "../three/useTexture";
@@ -340,7 +341,7 @@ const Motes: React.FC = () => {
         const x = m.x + Math.sin(t * 0.8 + m.ph) * 18;
         const d = Math.hypot((x - LOGO_CX) / 470, (y - 1000) / 420);
         const away = clamp01((d - 0.85) / 0.4) * 0.85 + 0.15;
-        return <circle key={i} cx={x} cy={y} r={m.s} fill="#F58220" opacity={o * away * (0.35 + 0.35 * Math.sin(t * 2 + m.ph))} />;
+        return <circle key={i} cx={x} cy={y} r={m.s} fill={BRAND.yellowOrange} opacity={o * away * (0.35 + 0.35 * Math.sin(t * 2 + m.ph))} />;
       })}
     </svg>
   );
@@ -443,11 +444,11 @@ const Greeting: React.FC = () => {
       <div style={{ ...line(a), fontWeight: 300, fontSize: 34, letterSpacing: `${0.42 + (1 - a) * 0.2}em`, paddingLeft: "0.42em" }}>WISHING YOU A</div>
       <div style={{ height: 14 }} />
       <div style={{ ...line(b), fontWeight: 600, fontSize: 50, letterSpacing: `${0.1 + (1 - b) * 0.12}em`, paddingLeft: "0.1em" }}>
-        PROSPEROUS <span style={{ color: "#F58220" }}>&amp;</span> SAFE DIWALI
+        PROSPEROUS <span style={{ color: BRAND.yellowOrange }}>&amp;</span> SAFE DIWALI
       </div>
       <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 14, marginTop: 22 }}>
         <div style={{ width: 170 * rule, height: 1.5, background: "linear-gradient(90deg, rgba(212,160,60,0), #d4a03c)" }} />
-        <div style={{ width: 7, height: 7, transform: "rotate(45deg)", background: "#F58220", opacity: rule }} />
+        <div style={{ width: 7, height: 7, transform: "rotate(45deg)", background: BRAND.yellowOrange, opacity: rule }} />
         <div style={{ width: 170 * rule, height: 1.5, background: "linear-gradient(90deg, #d4a03c, rgba(212,160,60,0))" }} />
       </div>
     </div>

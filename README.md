@@ -80,12 +80,15 @@ films: a long-lens overtake with contrails, and a low sun that produces anamorph
 ## Project layout
 
 ```
-assets/global-logo-original.png   original logo (source of truth)
+assets/brand/                     the supplied logo + brand-colour variants (see its README)
+assets/global-logo-original.png   logo in the brand colours on a 1920×1080 canvas (source of truth for the video pipeline)
+scripts/recolor_logo.py           supplied logo → brand colours → assets/brand/ and assets/global-logo-original.png
 scripts/vectorize_logo.py         PNG → src/logoPaths.ts (arc fit + traced letters + sampled gradient)
 scripts/make_textures.py          procedural cloud-puff atlas + glow sprite → public/textures/
 scripts/make_audio.py             sound design / score → public/audio/global-intro-score.wav
 scripts/preview-stills.mjs        render a set of key frames for review
 src/timeline.ts                   master cue sheet (all scenes + audio key off this)
+src/brand.ts                      brand colour constants (used for the jet's livery)
 src/flight.ts                     camera rig, flight path, sun, logo placement, projections
 src/three/                        Sky, Clouds, Aircraft, Contrails, SkyScene (Three.js)
 src/overlays/                     LogoLayers (arc reveal, flight line, letters, sheen), Atmosphere (flare, flood, grain…)
@@ -114,8 +117,10 @@ To regenerate assets: `npm run vectorize`, `python3 scripts/make_textures.py`, `
 - **Timing:** change the cue frames in `src/timeline.ts`. If you move any cue, update the matching times at the top of
   `scripts/make_audio.py` too.
 - **Logo size and position:** `LOGO_SCREEN_WIDTH` in `src/flight.ts`. The jet's arc path follows automatically.
-- **New logo artwork:** replace `assets/global-logo-original.png` and run `npm run vectorize`. The script expects three ink rows (® beside the arc, wordmark, tagline).
-- **Livery colors:** `src/three/Aircraft.tsx`.
+- **New logo artwork or colours:** put the logo in `assets/brand/global-logo-source.webp`, set the palette in `scripts/recolor_logo.py`, then run
+  `python3 scripts/recolor_logo.py && npm run vectorize` (and `python3 scripts/sample_logo_points.py` for the Diwali reel). The tracer expects three
+  ink rows (® beside the arc, wordmark, tagline).
+- **Livery colors:** the brand colours are in `src/brand.ts`; the jet's materials are in `src/three/Aircraft.tsx`.
 - **No audio:** render with `--props='{"withAudio":false}'`.
 
 ## Licensing and assets

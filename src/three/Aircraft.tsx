@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
+import { BRAND } from "../brand";
 import { useTextures } from "./useTexture";
 
 /**
@@ -106,8 +107,8 @@ export const Aircraft: React.FC<{
       paint: new THREE.MeshStandardMaterial({ color: "#f4f2ef", roughness: 0.32, metalness: 0.08 }),
       belly: new THREE.MeshStandardMaterial({ color: "#cfd3d8", roughness: 0.4, metalness: 0.15, side: THREE.DoubleSide }),
       wing: new THREE.MeshStandardMaterial({ color: "#e3e5e8", roughness: 0.38, metalness: 0.12 }),
-      orange: new THREE.MeshStandardMaterial({ color: "#e8661f", roughness: 0.35, metalness: 0.05, emissive: "#3a1200" }),
-      orangeDeep: new THREE.MeshStandardMaterial({ color: "#d24524", roughness: 0.35, metalness: 0.05 }),
+      orange: new THREE.MeshStandardMaterial({ color: BRAND.yellowOrange, roughness: 0.35, metalness: 0.05, emissive: "#3a1200" }),
+      orangeDeep: new THREE.MeshStandardMaterial({ color: BRAND.vermilion, roughness: 0.35, metalness: 0.05 }),
       metal: new THREE.MeshStandardMaterial({ color: "#9aa0a8", roughness: 0.25, metalness: 0.85, side: THREE.DoubleSide }),
       dark: new THREE.MeshStandardMaterial({ color: "#0d0f14", roughness: 0.6, metalness: 0.2 }),
       glass: new THREE.MeshStandardMaterial({ color: "#10151f", roughness: 0.08, metalness: 0.9 }),
@@ -148,11 +149,11 @@ export const Aircraft: React.FC<{
       {/* cheat line in brand orange */}
       <mesh position={[0, 0.25, -1]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[2.115, 2.115, 26, 48, 1, true, Math.PI * 0.18, Math.PI * 0.08]} />
-        <meshStandardMaterial color="#e8661f" roughness={0.35} side={THREE.DoubleSide} />
+        <meshStandardMaterial color={BRAND.yellowOrange} roughness={0.35} side={THREE.DoubleSide} />
       </mesh>
       <mesh position={[0, 0.25, -1]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[2.115, 2.115, 26, 48, 1, true, Math.PI * 1.74, Math.PI * 0.08]} />
-        <meshStandardMaterial color="#e8661f" roughness={0.35} side={THREE.DoubleSide} />
+        <meshStandardMaterial color={BRAND.yellowOrange} roughness={0.35} side={THREE.DoubleSide} />
       </mesh>
 
       <group position={[0, -1.05, 0]} rotation={[0, 0, 0]}>

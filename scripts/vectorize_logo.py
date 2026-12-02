@@ -7,7 +7,7 @@ Outputs src/logoPaths.ts with:
   LETTERS      G L O B A L, one traced path each
   TAGLINE      "GHA & School of Aviation", one traced path per glyph
   REG          the ® mark
-  INK          sampled charcoal ink colour
+  INK          sampled ink colour (wordmark + tagline)
 Coordinates are in the artwork's own pixel space (LOGO_VIEWBOX).
 """
 import json
@@ -125,7 +125,15 @@ for t in np.linspace(0, 1, 9):
     col = np.nonzero(c >= 0.9 * c.max())[0]
     px = arr[col, x, :3].mean(0)
     stops.append({"offset": round(float(t), 3), "color": "#%02x%02x%02x" % tuple(int(v) for v in px)})
-stops[0]["color"], stops[-1]["color"] = stops[1]["color"], stops[-2]["color"]
+# The tips are thin, so anti-aliasing can contaminate the sampled end colours. Keep a sampled end colour only if it
+# agrees with its neighbour stop; otherwise fall back to the neighbour.
+def _rgb(color):
+    return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
+
+
+for end, neighbour in ((0, 1), (len(stops) - 1, len(stops) - 2)):
+    if max(abs(p - q) for p, q in zip(_rgb(stops[end]["color"]), _rgb(stops[neighbour]["color"]))) > 40:
+        stops[end]["color"] = stops[neighbour]["color"]
 
 ink_mask = dark_cov > 0.5
 bands = row_bands(ink_mask)
