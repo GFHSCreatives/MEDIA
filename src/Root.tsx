@@ -1,5 +1,5 @@
 import React from "react";
-import { Composition, Freeze, Still } from "remotion";
+import { Composition, Sequence, Still } from "remotion";
 import { GlobalIntro } from "./GlobalIntro";
 import { LogoEndCard } from "./LogoEndCard";
 import { DURATION, FPS, HEIGHT, WIDTH } from "./timeline";
@@ -40,12 +40,13 @@ export const RemotionRoot: React.FC = () => (
       height={SHERU_H}
       defaultProps={{ captions: true, withAudio: true }}
     />
+    {/* A negative `from` shifts the clock so frame 0 of the still is the reel's last frame. (<Freeze> does not hold the frame in still renders.) */}
     <Still
       id="DiwaliEndCard"
       component={() => (
-        <Freeze frame={D_DURATION - 1}>
+        <Sequence from={-(D_DURATION - 1)}>
           <DiwaliReel withAudio={false} />
-        </Freeze>
+        </Sequence>
       )}
       width={D_WIDTH}
       height={D_HEIGHT}

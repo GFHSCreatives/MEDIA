@@ -146,6 +146,7 @@ A 15-second, 24 fps vertical film (Instagram Reels / YouTube Shorts) built in th
 
 For 4K UHD (2160×3840): `npx remotion render DiwaliReel out/gsa-diwali-reel-4k.mp4 --scale=2`.
 The canvases render at device pixel ratio and the logo is vector, so the 4K output is natively sharp.
+The end card is the reel's last frame: `npx remotion still DiwaliEndCard out/gsa-diwali-endcard.png`.
 
 | Time | Frames | Scene |
 |---|---|---|
