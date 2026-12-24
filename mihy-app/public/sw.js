@@ -1,5 +1,5 @@
 // Newest pages first, saved copy when there is no network. Records are never saved here.
-const C = 'mihy-2', FILES = ['./', 'styles.css', 'manifest.webmanifest', 'icons/icon-192.png', ...['app', 'engine', 'store', 'kit', 'charts', 'art', 'words', 'camera', 'passenger', 'staff', 'ops', 'care', 'hr', 'manage'].map(f => `ui/${f}.js`), ...['time', 'reference', 'rules', 'access', 'actions', 'reports', 'sample', 'names', 'viplist', 'sheet', 'pdf', 'logo'].map(f => `core/${f}.js`)];
+const C = 'mihy-2', FILES = ['./', 'styles.css', 'manifest.webmanifest', 'icons/icon-192.png', 'fonts/hind-latin-400.woff2', 'fonts/hind-latin-500.woff2', 'fonts/outfit-latin-500.woff2', ...['app', 'engine', 'store', 'kit', 'charts', 'art', 'words', 'camera', 'passenger', 'staff', 'ops', 'care', 'hr', 'manage'].map(f => `ui/${f}.js`), ...['time', 'reference', 'rules', 'access', 'actions', 'reports', 'sample', 'names', 'viplist', 'sheet', 'pdf', 'logo'].map(f => `core/${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
