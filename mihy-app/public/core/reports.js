@@ -72,6 +72,11 @@ export function payTable(S, ap, m, kind = 'wage') {
 // The bank reads one line per person
 export const bankCsv = (S, m) => csv([['Name', 'Account number', 'IFSC', 'Amount', 'Narration'], ...R.all(S, 'payslips').filter(p => p.m === m && p.net > 0).map(p => { const s = S.staff[p.emp]; return [s.bank?.name || s.name, `\t${s.bank?.acc || ''}`.trim(), s.bank?.ifsc || '', p.net, `Salary ${monthName(m)}`]; })]);
 
+// The same document as a table, for reading on screen
+export function docView(S, d, now = Date.now()) {
+  if (d.file) return { file: d.file, type: S.files[d.file]?.type }; if (['wage', 'pf', 'esi'].includes(d.made)) return payTable(S, d.ap, d.period, d.made); if (d.made === 'slip') return { ...payTable(S, d.ap, d.period), title: 'Wage slips' };
+  if (d.made === 'clra') return { ...report(S, 'muster', { aps: [d.ap], m: d.period }, now), title: 'Muster roll' }; return { empty: 1, title: d.title };
+}
 // The file behind a document that the system made itself
 export function docPdf(S, d, now = Date.now()) {
   if (['wage', 'pf', 'esi'].includes(d.made)) return reportPdf(S, payTable(S, d.ap, d.period, d.made), now); if (d.made === 'slip') return slipsPdf(S, R.all(S, 'payslips').filter(p => p.m === d.period && p.ap === d.ap), now); if (d.made === 'clra') return reportPdf(S, { ...report(S, 'muster', { aps: [d.ap], m: d.period }, now), title: 'Muster roll' }, now);

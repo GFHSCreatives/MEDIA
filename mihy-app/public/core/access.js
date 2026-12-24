@@ -41,7 +41,9 @@ const OPEN = ['airports', 'setup', 'requests', 'cases', 'lost', 'flights'];
 
 export function visible(u, coll, d, S) {
   if (!d || u.role === 'passenger' && !OPEN.includes(coll)) return null;
-  if (d.ap && !EVERYWHERE.includes(u.role) && d.ap !== u.ap) return null;
+  // A supervisor also sees past visits at other airports, for guests who are coming to theirs
+  const before = coll === 'visits' && u.role === 'supervisor' && d.status === 'done' && Object.values(S.visits).some(v => v.vip === d.vip && v.ap === u.ap);
+  if (d.ap && !EVERYWHERE.includes(u.role) && d.ap !== u.ap && !before) return null;
   const v = RULES[coll](u, d, S);
   return v === true ? d : v || null;
 }
