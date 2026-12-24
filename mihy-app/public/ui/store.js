@@ -35,10 +35,10 @@ async function load() { const r = await call('state'); store.S = r.S; store.me =
 
 Object.assign(store, server ? {
   start: load,
-  async act(name, p = {}) { const r = await call('act', { method: 'POST', json: { name, p } }); patch(r.changes); refresh(true); return r.result; },
+  async act(name, p = {}) { const r = await call('act', { method: 'POST', json: { name, p } }); patch(r.changes); refresh(true); if (r.result.key && store.me.role === 'passenger') listen(); return r.result; },
   async login(id, pass) { await call('login', { method: 'POST', json: { id, pass } }); await load(); }, async logout() { await call('logout', { method: 'POST' }); await load(); },
   async password(old, pass) { await call('password', { method: 'POST', json: { old, pass } }); },
-  async upload(file, kind, emp) { const r = await call(`files?${new URLSearchParams({ name: file.name || 'photo.jpg', kind, ...(emp ? { emp } : {}) })}`, { method: 'POST', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } }); store.S.files[r.id] = r; return r.id; },
+  async upload(file, kind, emp, ap) { const r = await call(`files?${new URLSearchParams({ name: file.name || 'photo.jpg', kind, ...(emp ? { emp } : {}), ...(ap ? { ap } : {}) })}`, { method: 'POST', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } }); store.S.files[r.id] = r; return r.id; },
   src: id => id && id !== 'sample' ? `api/files/${id}` : null,
   docSrc: d => `api/docs/${d.id}?inline=1`, async doc(id, save) { return (await call(`docs/${id}${save ? '?save=1' : ''}`, { raw: true })).blob(); }, view: id => call(`docs/${id}?view=1`),
   extra: (path, o) => call(path, o),
@@ -46,7 +46,7 @@ Object.assign(store, server ? {
   async start() { const s = read(KEY, {}); over = s.over || {}; keys = s.keys || []; build(); open(read(KEY + '-me')); setInterval(tick, 20000); setTimeout(tick, 1500); addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; const s = JSON.parse(e.newValue); over = s.over; keys = s.keys; build(); store.me = who(store.me.id); refresh(); }); },
   async act(name, p = {}) { const { result, changes } = run(FULL, store.me, name, p, { sees: visible }); if (result.key && store.me.role === 'passenger') { keys = [...keys, result.key]; store.me = { ...store.me, keys }; } keep(changes); refresh(true); return structuredClone(result); },
   async login(id) { if (!FULL.users[id]) throw new Refusal('There is no login with that ID.', 'id'); write(KEY + '-me', id); open(id); }, async logout() { write(KEY + '-me', null); open(); },
-  async upload(file, kind, emp) { if (file.size > 3e6) throw new Refusal('This preview takes files up to 3 MB. The real server takes up to 15 MB.', 'file'); const f = { id: 'f' + Math.random().toString(36).slice(2, 12), kind, name: file.name || 'photo.jpg', type: file.type, size: file.size, by: store.me.id, emp: emp || null, t: Date.now(), data: await dataUrl(file) }; FULL.files[f.id] = f; keep([['files', f.id, f]]); store.S = scope(FULL, store.me); return f.id; },
+  async upload(file, kind, emp, ap) { if (file.size > 3e6) throw new Refusal('This preview takes files up to 3 MB. The real server takes up to 15 MB.', 'file'); const f = { id: 'f' + Math.random().toString(36).slice(2, 12), kind, name: file.name || 'photo.jpg', type: file.type, size: file.size, by: store.me.id, emp: emp || null, ap: store.me.ap || ap || null, t: Date.now(), data: await dataUrl(file) }; FULL.files[f.id] = f; keep([['files', f.id, f]]); store.S = scope(FULL, store.me); return f.id; },
   src: id => FULL.files[id]?.data || null, docSrc: d => FULL.files[d.file]?.data,
   async doc(id, save) { await store.act('doc.open', { id, save }); const d = FULL.docs[id]; return d.file ? (await fetch(FULL.files[d.file].data)).blob() : new Blob([docPdf(FULL, d)], { type: 'application/pdf' }); }, async view(id) { await store.act('doc.open', { id }); return docView(FULL, FULL.docs[id]); },
   reset() { try { localStorage.removeItem(KEY); } catch {} over = {}; keys = []; build(); open(store.me.id); },

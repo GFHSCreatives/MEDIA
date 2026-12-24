@@ -8,7 +8,7 @@ import { iso, clock, span, MIN } from '../core/time.js';
 export const h = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 let lang = 'en'; try { lang = localStorage.getItem('mihy-lang') || 'en'; } catch {} document.documentElement.lang = lang;
 export const setLang = l => { lang = l; document.documentElement.lang = l; try { localStorage.setItem('mihy-lang', l); } catch {} }, getLang = () => lang;
-export const T = s => words[lang]?.[s] || s, nm = o => lang === 'en' ? o.n : o[lang] || o.n, small = o => lang === 'hi' ? o.dh : lang === 'ta' ? o.dt : o.d;
+export const T = s => { if (lang !== 'en' && !words[lang]?.[s] && globalThis.MISS) globalThis.MISS.add(s); return words[lang]?.[s] || s; }, nm = o => lang === 'en' ? o.n : o[lang] || o.n, small = o => lang === 'hi' ? o.dh : lang === 'ta' ? o.dt : o.d;
 
 const P = {
   wheel: '<circle cx="10" cy="16" r="5"/><circle cx="9" cy="3.500" r="1.600"/><path d="M9 7v5h6l3 6h2M9 9.500h5"/>', elder: '<circle cx="10" cy="4" r="2"/><path d="M10 8l-2 6 3 2v5M8 14l-2 7M10 9l5 3M16 12v9"/>', family: '<circle cx="7" cy="5" r="2.200"/><circle cx="17" cy="11" r="1.800"/><path d="M7 9v6m0 0-2 6m2-6 2 6M7 10l8 4M17 15v3m0 0-1.500 3M17 18l1.500 3"/>', guide: '<path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><path d="m9 10 2 2 4-4"/>',
@@ -51,7 +51,7 @@ export function form(n, body, verb, { v = '', cls = '', end = '', tone = 'p' } =
     ticks: (k, t, l, d = []) => `<fieldset class="pick full"><legend>${t}</legend>${l.map((x, i) => `<label><input type="checkbox" name="${k}[]" value="${h(x)}" id="${n}-${k}${i}" ${val(k + i, d.includes(x) ? '1' : '') ? 'checked' : ''}><span>${h(x)}</span></label>`).join('')}</fieldset>`,
     file: (k, t, { accept = '', tip = '' } = {}) => `<div class="fd full">${lab(k, t, tip)}<input class="f file" ${id(k)} type="file" accept="${accept}">${er(k)}</div>`, val, html: x => `<div class="full">${x}</div>`,
   };
-  return `<form data-f="${n}" data-v="${h(v)}" class="form ${cls}" novalidate>${body(f)}<div class="row full">${verb ? `<button class="b ${tone}">${verb}</button>` : ''}${end}</div></form>`;
+  return `<form data-f="${n}" data-v="${h(v)}" class="form ${cls}" novalidate>${body(f)}<div class="row full">${verb ? `<button type="submit" class="b ${tone}">${verb}</button>` : ''}${end}</div></form>`;
 }
 export const zones = () => Object.entries(ZONES).map(([k, z]) => [k, nm(z)]);
 

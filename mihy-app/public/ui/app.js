@@ -31,8 +31,8 @@ const TABS = { staff: ['today', 'myroster', 'myleave', 'mypay'], supervisor: ['l
 // Pages opened from another page belong to it in the menu
 const UNDER = { person: 'people', newperson: 'people', incident: 'incidents', get newincident() { return me().role === 'staff' ? 'today' : 'incidents'; }, timein: 'today', timeout: 'today', regroom: 'today' }, PUBLIC = ['home', 'help', 'track', 'say', 'missing', 'signin'];
 const pages = () => NAV[me().role].flatMap(g => g[1]);
-const allow = n => PUBLIC.includes(n) ? me().role === 'passenger' : pages().includes(UNDER[n] || n);
-const home = () => ({ passenger: 'home', staff: 'today', supervisor: 'live', hr: 'people', management: 'overview', client: 'dashboard' })[me().role];
+const allow = n => me().must ? n === 'newpass' : PUBLIC.includes(n) ? me().role === 'passenger' : pages().includes(UNDER[n] || n);
+const home = () => me().must ? 'newpass' : ({ passenger: 'home', staff: 'today', supervisor: 'live', hr: 'people', management: 'overview', client: 'dashboard' })[me().role];
 const count = f => { const n = f?.(); return n ? `<span class="cnt">${n}<span class="sr"> waiting</span></span>` : ''; };
 const item = k => { const [r, t, i, f] = P[k]; return `<button data-a="go" data-v="${r}" ${(UNDER[route] || route) === r ? 'aria-current="page"' : ''}>${ic(i)}<span>${T(t)}</span>${count(f)}</button>`; };
 const unread = () => R.all(S(), 'notices').filter(n => !n.read?.[me().id]).length;
@@ -55,7 +55,8 @@ Object.assign(A, {
   out: async () => { close(); await store.logout(); U.ap = null; go('signin'); }, reset: () => ask('Clear your changes?', 'Everything you added or approved in this preview will be removed. The sample data will start again.', 'Clear my changes', () => { store.reset(); say('The sample data is back to the start'); }),
   push: async () => { const p = await Notification.requestPermission(); if (p === 'granted' && store.server) await subscribe().catch(() => {}); say(p === 'granted' ? 'Alerts are on for this device' : 'Your browser has blocked alerts. You can allow them in its settings.', p === 'granted' ? '' : 'bad'); render(); },
 });
-F.pass = async p => { await store.password(p.old, p.pass); close(); say('Your password is changed'); };
+F.pass = async p => { await store.password(p.old, p.pass); if (me().must) { await store.start(); go(''); } close(); say('Your password is changed'); }; A.retry = () => location.reload();
+V.newpass = () => `<div class="page narrow">${head('Choose your own password', 'You are using a password someone else has seen. Choose a new one to continue.')}<div class="card pad">${form('pass', f => f.text('old', 'Password you were given', { type: 'password', need: 'Enter the password you were given.', x: 'autocomplete="current-password"' }) + f.text('pass', 'New password', { type: 'password', need: 'Enter a new password.', tip: '10 characters or more', x: 'autocomplete="new-password"' }), 'Save and continue', { end: btn('Sign out', 'out') })}</div></div>`;
 async function subscribe() { const reg = await navigator.serviceWorker?.ready, { key } = await store.extra('push'); if (!reg || !key) return; const raw = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw }); await store.extra('push', { method: 'POST', json: sub }); }
 
 store.on((what, x) => {
@@ -68,5 +69,5 @@ setInterval(() => { if (!document.hidden && !U.sheet && !$('video')) render(); }
 
 try { const t = localStorage.getItem('mihy-theme'); if (t) document.documentElement.dataset.theme = t; U.ap = sessionStorage.getItem('mihy-ap') || null; U.pap = new URLSearchParams(location.search).get('ap')?.toUpperCase() || localStorage.getItem('mihy-pap'); } catch {}
 setup({ shell, home, allow }); splash(calm);
-store.start().then(() => { if (!S().airports[U.pap]) U.pap = Object.keys(S().airports)[0]; if (U.ap && !S().airports[U.ap]) U.ap = null; const q = location.hash.slice(1); go(q || (store.server || me().role !== 'passenger' ? '' : 'home'), true); }).catch(e => { $('#app').innerHTML = `<div class="page narrow">${head('We could not open the platform', h(e.message))}<button class="b p" onclick="location.reload()">Try again</button></div>`; });
+store.start().then(() => { if (!S().airports[U.pap]) U.pap = Object.keys(S().airports)[0]; if (U.ap && !S().airports[U.ap]) U.ap = null; const q = location.hash.slice(1); go(q || (store.server || me().role !== 'passenger' ? '' : 'home'), true); }).catch(e => { $('#app').innerHTML = `<div class="page narrow">${head('We could not open the platform', h(e.message))}${btn('Try again', 'retry', '', 'p')}</div>`; });
 if (store.server && navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {});
