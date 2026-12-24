@@ -151,7 +151,7 @@ V['staff-log'] = () => {
 /* ---------- control room ---------- */
 V.control = () => {
   const t = today(), duty = here('staff').filter(s => s.duty), free = duty.filter(s => !busy(S, s)), open = here('requests').filter(q => q.status === 'new' || q.status === 'assigned');
-  const slots = {}, spot = (z, fromEnd) => { const [x, y, w, hh] = ZONES[z].r, n = slots[z] = (slots[z] || 0) + 1; return `--x:${x + w - 4.5 - (n - 1) * 7 % (w - 6)};--y:${y + hh * .68}`; };
+  const slots = {}, spot = (z, fromEnd) => { const [x, y, w, hh] = ZONES[z].r, n = slots[z] = (slots[z] || 0) + 1; const per = Math.max(1, Math.floor((w - 2) / (innerWidth < 768 ? 12 : 7))), k = n - 1; return `--x:calc(${x + w} - var(--pad) - ${k % per} * var(--gap));--y:${y + hh * .68 - Math.floor(k / per) * 7}`; };
   const late = open.filter(q => dueAt(q) < Date.now()), exp = here('staff').filter(s => !passOk(s)), alerts = here('log').filter(l => l.alert && !l.seen);
   const wait = t.wait.sort((a, b) => dueAt(a) - dueAt(b));
   return `<div class="page">${head('Live terminal', `${airport().name}, ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}`, btn('Add a walk-in request', 'walkin'))}

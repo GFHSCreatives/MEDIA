@@ -128,8 +128,8 @@ textarea.f{min-height:88px;resize:vertical}
 @media(max-width:767.98px){.kpis{grid-template-columns:1fr 1fr}.kpis>div:nth-child(3){border-inline-start:0}.kpis>div:nth-child(n+3){border-top:1px solid var(--line)}}
 .ops{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:1179.98px){.ops{grid-template-columns:minmax(0,1fr)}}
-.plan{position:relative;container-type:size;aspect-ratio:1.45;background:var(--board);border-radius:12px;overflow:hidden}
-@media(max-width:767.98px){.plan{aspect-ratio:.86}}
+.plan{--pad:4.5;--gap:7;position:relative;container-type:size;aspect-ratio:1.45;background:var(--board);border-radius:12px;overflow:hidden}
+@media(max-width:767.98px){.plan{aspect-ratio:.86;--pad:6.5;--gap:11.5}}
 .plan .z{position:absolute;border:1px solid #6b6663;border-radius:6px;background:#3a3837;color:#f0ece9;font-size:14px;line-height:1.2;padding:7px 9px;font-weight:500}
 .plan .z.hot{background:#5d3216;border-color:var(--arc1)}.plan .z.dk{background:#f58a1f;color:#2b2a2a;border-color:#f58a1f}
 .plan .ap{position:absolute;top:0;left:0;width:100%;height:16%}
