@@ -36,7 +36,7 @@ const GRIPES = [['Waiting time', 'Waited 20 minutes for a wheelchair at the entr
 
 export function sample(now = Date.now(), keep = {}) {
   const S = Object.fromEntries(COLLECTIONS.map(c => [c, {}])), today = iso(now), put = (c, d) => (S[c][d.id] = d), main = structuredClone(SETUP);
-  put('setup', { ...main, sample: true }); put('setup', { id: 'seq', checked: today, R: 9000, C: 9000, I: 900, L: 900, LV: 900, V: 9000, G: 90, D: 9000, E: 9000, T: 90, log: 500000, note: 500000 });
+  put('setup', { ...main, sample: true }); put('setup', { id: 'seq', checked: today, R: 9000, C: 9000, I: 900, L: 900, LV: 9000, V: 9000, G: 90, D: 9000, E: 9000, T: 90, O: 90, K: 90, log: 500000, note: 500000 });
   for (const [id, name, state, lat, lng, status, m] of AIRPORTS) put('airports', { id, name, state, lat, lng, radius: 1500, status, min: { M: m[0], A: m[1], N: m[2] }, pt: { above: 0, amount: 0 } });
   const lives = R.live(S), from = addMonths(monthOf(today), -2) + '-01', at5 = d => at(d, '10:00');
   let n = 1000, notes = 0, logs = 0;

@@ -118,3 +118,8 @@ test('passenger request from start to rating', () => {
 test('figures for a month add up', () => {
   const S = sample(NOON), m = R.measure(S, ['CJB'], '2026-12-01', '2026-12-24', NOON); assert.equal(m.rostered, m.present + m.absent); for (const k of ['ontime', 'coverage', 'attendance', 'grooming']) assert.ok(m[k] > 70 && m[k] <= 100, `${k} ${m[k]}`); assert.ok(m.csat > 4 && m.csat <= 5); const c = R.compliance(S, 'CJB', '2026-12-24'); assert.ok(c.score > 95, String(c.score)); assert.ok(R.compliance(S, 'IDR', '2026-12-24').bad.length >= 1);
 });
+
+test('new numbers never land on a sample record', () => {
+  const S = sample(Date.now()), heads = { R: 'requests', C: 'cases', I: 'incidents', L: 'lost', LV: 'leaves', V: 'visits', G: 'vips', D: 'docs', E: 'staff', T: 'schedules', O: 'outbox', K: 'keys' };
+  for (const [k, c] of Object.entries(heads)) for (let i = 1; i <= 400; i++) assert.equal(S[c][`${k}${(S.setup.seq[k] || 1) + i}`], undefined, `${c} ${k}`);
+});
